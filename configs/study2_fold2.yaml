@@ -1,0 +1,10 @@
+# Walk-forward fold 2 (secondary robustness run; periods lie inside the pilot's training data).
+base: study2.yaml
+run_name: study2_fold2
+secondary: true
+seeds: [42]
+data:
+  processed_dir: data/processed/study2_fold2
+  train_end: "2010-12-31"
+  val_end: "2013-12-31"
+  end: "2017-12-31"

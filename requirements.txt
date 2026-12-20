@@ -1,0 +1,9 @@
+# itst-sae dependencies. Install PyTorch separately with the correct CUDA build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu124
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+PyYAML>=5.4
+requests>=2.28
+matplotlib>=3.7
+pytest>=7.0

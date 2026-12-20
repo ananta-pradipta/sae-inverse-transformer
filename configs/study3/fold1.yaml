@@ -1,0 +1,10 @@
+# Historical robustness fold 1: train through 2003, validate 2004 to 2006.
+base: main.yaml
+run_name: study3_fold1
+secondary: true
+seeds: [42]
+data:
+  processed_dir: data/processed/study3_fold1
+  train_end: "2003-12-31"
+  val_end: "2006-12-31"
+  end: "2006-12-31"

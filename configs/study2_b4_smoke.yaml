@@ -1,0 +1,11 @@
+# Smoke configuration for amendment B4: reuses the tiny simulated models of
+# study2_smoke and the independent baseline of study2_b3_smoke, and exercises
+# the secondary analyses. EXCLUDED from evidence.
+base: study2_smoke.yaml
+run_name: study2_b4_smoke
+reuse_run: study2_smoke
+independent_run: study2_b3_smoke
+readouts:
+  conditional_fit: residual_greedy
+  reconstruction_probes: true
+b4: {secondary: true}

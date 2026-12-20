@@ -1,0 +1,9 @@
+# Simulated control, condition B: no common factor, so the cross-sectional mean is
+# nearly constant and context is useless. Not evidence about markets.
+base: study2_synth_a.yaml
+run_name: study2_synth_b
+data:
+  processed_dir: data/processed/study2_synth_b
+  factor_panel:
+    seed: 7002
+    common_load: 0.0

@@ -1,0 +1,8 @@
+# Smoke configuration for amendment B3: reuses the tiny simulated models of
+# study2_smoke and exercises the amended analysis stages. EXCLUDED from evidence.
+base: study2_smoke.yaml
+run_name: study2_b3_smoke
+reuse_run: study2_smoke
+readouts:
+  conditional_fit: residual_greedy
+  reconstruction_probes: true

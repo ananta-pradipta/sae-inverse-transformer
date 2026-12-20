@@ -1,0 +1,50 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Windows-on-WSL metadata files
+*Zone.Identifier
+*:Zone.Identifier
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# Large model artifacts (activations, checkpoints, predictions)
+*.npz
+*.npy
+*.pt
+*.pth
+*.safetensors
+wandb/
+
+# Large data products (regenerable from build scripts)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+cache/
+
+# Slurm outputs pulled back from Wulver
+*.out
+*.err
+logs/wulver/*
+!logs/wulver/.gitkeep
+
+# Smoke-run artefacts (synthetic data, never evidence)
+outputs/smoke/
+
+# Downloaded papers stay local
+literature/to-read/*.pdf
+literature/analyzed/*.pdf
+
+# Smoke-run artefacts of the redesigned study
+outputs/study2_smoke/

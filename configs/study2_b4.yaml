@@ -1,0 +1,14 @@
+# Amendment B4 (2026-12-10): the primary analysis is that of amendment B3,
+# unchanged. This run adds descriptive secondary analyses (estimands S1 to S8,
+# post-centred forecasts, masking diagnostics) to the single locked evaluation
+# and lists them in the manifest. The frozen forecasters, activations, and
+# sparse autoencoders of study2_b1 are reused, and the independent centred
+# baseline of study2_b3 is reused without retraining.
+base: study2_b1.yaml
+run_name: study2_b4
+reuse_run: study2_b1
+independent_run: study2_b3
+readouts:
+  conditional_fit: residual_greedy
+  reconstruction_probes: true
+b4: {secondary: true}

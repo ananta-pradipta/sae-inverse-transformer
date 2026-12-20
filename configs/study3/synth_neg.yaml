@@ -1,0 +1,15 @@
+# Negative control: independent returns; the state is a placebo with no effect.
+base: main.yaml
+run_name: study3_synth_neg
+secondary: true
+seeds: [42]
+data:
+  source: regime_panel
+  processed_dir: data/processed/study3_synth_neg
+  regime_panel:
+    seed: 7102
+    n_days: 8100
+    start: "1990-01-01"
+    scale: 0.01
+    loadings: [0.0, 0.0]
+    p_switch: [0.01, 0.01]

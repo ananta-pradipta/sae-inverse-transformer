@@ -1,0 +1,315 @@
+\documentclass{article}
+
+\usepackage[preprint]{neurips_2024}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath,amsfonts}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\newcommand{\nca}{\mathrm{nca}}
+\newcommand{\full}{\mathrm{full}}
+
+\title{Sparse Autoencoders for Interpreting Inverted Time-Series Transformers}
+
+\author{%
+  Ananta Dian Pradipta \\
+  Department of Data Science\\
+  New Jersey Institute of Technology\\
+  Newark, NJ 07102 \\
+  \texttt{adp232@njit.edu}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Sparse autoencoders (SAEs) rewrite the dense activations of a neural network as a small number of active features. They are well studied for language models, and there are few controlled studies for time-series models. We train Top-K SAEs on the hidden activations of an inverted Transformer (iTransformer) that forecasts the relative volatility of 49 United States industry portfolios. The evaluation uses three controls. A no-cross-attention model, in which each industry sees only its own history, serves as a control for cross-industry information. Every feature intervention is compared with random directions of the same size. Eight tests were registered before the test period (2021 to 2025) was read, and they were evaluated once with Holm correction. Five of the eight tests are supported. Replacing the activations by the SAE reconstruction raises the forecast error by 2.0\%. Four SAE features read the volatility level and the downside share of an industry's own history above the registered threshold of 0.30, and they do not read shock concentration. For market-wide and industry-group volatility, the difference between the full model and the no-cross-attention model is statistically detectable and below the registered threshold (0.093 and 0.076 against 0.10). Removing one volatility feature changes the forecasts about ten times more than a random direction. Four principal components read most concepts as well as or better than four SAE features. We also show that attention across industries is close to averaging, with 94\% to 98\% of the variance of its output shared by all industries on a date, and that cross-industry information is spread over many features.
+\end{abstract}
+
+\section{Introduction}
+
+The iTransformer \citep{liu2024itransformer} treats each variable of a multivariate time series as one token, so its attention connects variables and not time steps. It is a strong forecaster, and its hidden activations are dense and hard to interpret directly. Attention weights alone are a weak explanation \citep{jain2019attention}. Sparse autoencoders (SAEs) rewrite each activation as a small number of active features that are often easier to interpret \citep{huben2024sparse,bricken2023monosemanticity,gao2025scaling}. In this paper an iTransformer reads 60 days of daily returns for 49 United States industry portfolios and forecasts the volatility of each industry, and we study what SAE features reveal about this model.
+
+SAEs have been trained on time-series models \citep{mishra2026dissecting,yildirim2026superposition,liu2026tsae,yeo2026temporal}, and the evidence for the meaning of their features has three known weaknesses. A feature that correlates with a concept may only reflect information that is already linearly present in the inputs. In a financial sequence model, SAE concept recovery fell to the level of a regression on raw inputs once leakage was controlled \citep{roy2026mamba}, and SAEs on randomly initialised networks can score well on interpretability metrics \citep{heap2026random}. Feature ablations are usually reported without a random reference. Analyses are often chosen after the features have been inspected, without correction for the number of comparisons.
+
+We address these weaknesses with three research questions (RQs).
+\begin{itemize}
+\item \textbf{RQ1, sparse feature discovery.} Can an SAE replace the dense variate-token activations of an iTransformer without changing its forecasts?
+\item \textbf{RQ2, semantic interpretability.} Can a few SAE features read financial concepts from an industry's own history (H2a) and concepts that need other industries (H2b)?
+\item \textbf{RQ3, functional validation.} Does the model use these features when it forecasts?
+\end{itemize}
+
+Our contributions are the following.
+\begin{enumerate}
+\item \textbf{The first registered and controlled validation of SAE features in a multivariate forecaster.} To our knowledge, no earlier study of SAE features in time-series models combines a control model that cannot see other variables, random-direction references for every intervention, and tests fixed before the evaluation data are read. On five unseen years, the SAE preserves the forecasts (2.0\% error increase), four features read two of three own-history concepts, and five of the eight registered tests are supported.
+\item \textbf{Causal evidence that the forecaster uses a sparse volatility feature, and that an average effect can hide a single feature.} Removing one SAE feature changes the forecasts about ten times more than a random direction of the same size and raises the error by 7\%. The other selected features have about the effect of a random direction, although the average intervention test is significant. For continuous concepts, four principal components read the concept as well as or better than four SAE features, which extends a result known for language models \citep{kantamneni2025sparse} to time-series forecasting.
+\item \textbf{A finding about how the iTransformer uses other variables.} Attention across industries is close to averaging, with 94\% to 98\% of the variance of its output shared by all industries on a date. Cross-industry information is present in the full model, absent from the control model, and spread over many features of the residual stream. This qualifies the earlier finding that cross-variate concepts become decodable at the attention sublayer \citep{kim2026tokenization}.
+\end{enumerate}
+
+\section{Related work}
+
+\textbf{Sparse autoencoders.} \citet{huben2024sparse} and \citet{bricken2023monosemanticity} introduced dictionary learning on activations for language models. We use the Top-K variant and the auxiliary loss for dead latents of \citet{gao2025scaling}. The value of SAE features relative to simpler baselines is contested. \citet{kantamneni2025sparse} find that sparse probing with SAE latents does not consistently beat baselines, and \citet{heap2026random} show that common metrics do not separate trained networks from random networks. For this reason we compare the SAE with principal component analysis (PCA), raw neurons, a dense autoencoder, a random dictionary, and an untrained model. The use of control tasks in probing follows \citet{hewitt2019designing}.
+
+\textbf{Interpreting time-series Transformers.} The closest prior work is \citet{kim2026tokenization}. They probe the iTransformer at the same sites that we use and report that volatility and a cross-variate property become linearly decodable mainly at the attention sublayer. They do not test an iTransformer without cross-variate attention, and they do not intervene on features. \citet{liu2026tsae} propose a structured SAE and use the iTransformer only as a transfer check for reconstruction. \citet{yildirim2026superposition} find no evidence of strong superposition in a small channel-independent forecaster. \citet{mishra2026dissecting} ablate SAE latents of a univariate foundation model without a random baseline. \citet{yeo2026temporal} build a structured SAE for clinical series. \citet{oublal2026timesae} train an SAE on the input series of a black-box model and not on its activations.
+
+\section{Method}
+\label{sec:design}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/overview.pdf}
+\caption{Overview of the method: (a) the iTransformer with the two SAE sites and the attention permitted in the full model and in the no-cross-attention model, and (b) the calendar splits of the main experiment and the two walk-forward folds.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Forecasting task and data}
+
+We use daily value-weighted returns of the 49 industry portfolios of \citet{fama1997industry} from the Kenneth R. French Data Library, 1990 to 2025. Let $r_{t,i}$ be the return of industry $i$ on day $t$, and let $V_{t,i} = \log \sqrt{\tfrac{1}{20}\sum_{s=1}^{20} r_{t+s,i}^2}$ be the log volatility over the next 20 days. The target is the relative log volatility
+\begin{equation}
+Y_{t,i} = V_{t,i} - \frac{1}{49}\sum_{j=1}^{49} V_{t,j},
+\label{eq:target}
+\end{equation}
+which is an industry's volatility minus the market average. A model that sees only industry $i$ cannot subtract the market average, so this target requires information from other industries. On validation data, adding market averages to a linear model raises its $R^2$ from 0.322 to 0.633 for this target, and leaves it unchanged for the volatility level (0.566 and 0.564).
+
+The splits follow calendar dates (Figure~\ref{fig:overview}b). Training covers 1990 to 2017, validation 2018 to 2020, and test 2021 to 2025 (1,235 forecast origins). An origin belongs to a split only if the origin and its whole target window lie in that split. Two walk-forward folds repeat training and validation in earlier periods as robustness checks (Appendix~\ref{app:details}).
+
+\subsection{Full model and no-cross-attention model}
+
+The full model is an iTransformer \citep{liu2024itransformer,vaswani2017attention} (Figure~\ref{fig:overview}a). The trailing 60 returns of industry $i$, $x_{t,i} \in \mathbb{R}^{60}$, are embedded as one token $h^{(0)}_{t,i} = W_{\mathrm{in}} x_{t,i} + b_{\mathrm{in}} \in \mathbb{R}^{128}$. Let $H^{(l)} \in \mathbb{R}^{49 \times 128}$ collect the tokens of a date after block $l$. Each of the three post-norm blocks computes
+\begin{equation}
+\tilde H = \operatorname{LN}\!\big(H^{(l-1)} + \operatorname{Attn}(H^{(l-1)}; M)\big), \qquad
+H^{(l)} = \operatorname{LN}\!\big(\tilde H + \operatorname{MLP}(\tilde H)\big),
+\label{eq:block}
+\end{equation}
+where LN is layer normalisation and the attention weights of each of the four heads are $A = \operatorname{softmax}\big(QK^{\top}/\sqrt{d_k} + M\big)$. The forecast is $\hat Y_{t,i} = w^{\top} h^{(3)}_{t,i} + b$. The full model uses $M = 0$. The \emph{no-cross-attention model} has the same architecture and training with
+\begin{equation}
+M_{ij} = 0 \ \text{ if } i = j, \qquad M_{ij} = -\infty \ \text{ if } i \neq j,
+\end{equation}
+so each token attends only to itself and each industry sees only its own history. A unit test verifies that changing the inputs of other industries leaves its activations unchanged. We use it as the control model. Information that the full model has and the control model does not have must come from other industries.
+
+Both models are trained with mean squared error (MSE) for seeds 42 (primary), 123, and 456. The reference forecasts are persistence, a linear model on own trailing volatility (5, 20, and 60 days), and the same linear model with market averages added. Forecasting quality is a prerequisite and not a research question. Before any activation was extracted, the full model had to beat persistence and beat the no-cross-attention model on every seed by at least 5\% on validation.
+
+\subsection{Sparse autoencoders and baselines}
+\label{sec:sae}
+
+For an activation $h \in \mathbb{R}^{128}$ at a given site, the Top-K SAE computes
+\begin{equation}
+z = \operatorname{TopK}\big(\operatorname{ReLU}(W_e (h - b_d) + b_e)\big), \qquad \hat h = W_d z + b_d,
+\end{equation}
+with 512 latents and unit-norm decoder columns $d_j$. It is trained with the loss $\mathcal{L} = \lVert h - \hat h \rVert_2^2 + \tfrac{1}{32} \lVert (h - \hat h) - \hat e \rVert_2^2$, where $\hat e$ reconstructs the error from the 64 most active dead latents \citep{gao2025scaling}. We train one SAE per site and model on training activations, shared across industries. Let $f(h)$ be the forecasts when the activation at a site is $h$. We measure the fidelity of the SAE by the error increase and by the prediction drift,
+\begin{equation}
+\delta_{\mathrm{MSE}} = \frac{\operatorname{MSE}\big(f(\hat h)\big)}{\operatorname{MSE}\big(f(h)\big)} - 1, \qquad
+D = \frac{\operatorname{RMS}\big(f(\hat h) - f(h)\big)}{\operatorname{sd}\big(f(h)\big)} .
+\label{eq:fidelity}
+\end{equation}
+The number of active latents is the smallest $K$ in $\{8, 16, 32\}$ with $D \le 0.25$ on validation, which gives $K = 32$. This rule uses no concept information. We read own-history concepts at the output of block 1 and cross-industry concepts at the output of block 2, and we intervene at block 2. The baselines on the same activations are PCA, raw neurons, a dense autoencoder with 512 units, a random unit-norm dictionary, and an SAE on an untrained full model.
+
+\subsection{Concepts and readout scores}
+
+\begin{table}[t]
+\caption{The five concepts, computed from returns up to the forecast origin $t$, with $S_{t,i} = \sum_{s=0}^{19} r_{t-s,i}^2$ and $L_{t,i} = \log\sqrt{S_{t,i}/20}$.}
+\label{tab:concepts}
+\centering
+\small
+\begin{tabular}{lll}
+\toprule
+Concept & Information & Definition \\
+\midrule
+T1 volatility level & own history & $L_{t,i}$ \\
+T2 downside share & own history & $\sum_{s=0}^{19} r_{t-s,i}^2\,\mathbf{1}[r_{t-s,i} < 0] \,/\, S_{t,i}$ \\
+T3 shock concentration & own history & $\max_{0 \le s \le 19} r_{t-s,i}^2 \,/\, S_{t,i}$ \\
+C1 market-wide volatility & other industries & $\tfrac{1}{48}\sum_{j \ne i} L_{t,j}$ \\
+C2 industry-group volatility & other industries & $\operatorname{mean}_{j \in G(i) \setminus \{i\}} L_{t,j} - \operatorname{mean}_{j \notin G(i)} L_{t,j}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:concepts} defines the five concepts. They are never used in training. C2 is defined for the 14 industries that belong to a group $G(i)$. A \emph{readout} $q_{t,i}$ is a least-squares combination of $k$ coordinates of a representation. The coordinates are selected and the readout is fitted on training origins only, and the registered size is $k = 4$. The \emph{score} of a concept $c$ is the within-industry Spearman correlation $\rho$ between the readout and the concept on held-out origins, averaged over industries,
+\begin{equation}
+s(c) = \frac{1}{49}\sum_{i=1}^{49} \rho\big(q_{\cdot,i},\, c_{\cdot,i}\big), \qquad
+\tilde s(c) = \frac{1}{49}\sum_{i=1}^{49} \rho\big(q_{\cdot,i},\, c_{\cdot,i} \mid \mathrm{T1}, \mathrm{T2}, \mathrm{T3}\big).
+\label{eq:score}
+\end{equation}
+C1 correlates 0.76 with T1 on training dates. For C1 and C2 we therefore use the conditional score $\tilde s$, a partial rank correlation that controls for the own-history concepts. The registered quantity for the cross-industry concepts is the difference between the two models,
+\begin{equation}
+\Delta(c) = \tilde s_{\full}(c) - \tilde s_{\nca}(c),
+\label{eq:delta}
+\end{equation}
+where each model has its own SAE and its own feature selection.
+
+\subsection{Interventions}
+
+At the output of block 2 we edit the token of one industry, $h' = h + \alpha\, z_j d_j$, where feature $j$ is active. With $\alpha = -1$ the edit removes the contribution of the feature and keeps the SAE reconstruction error. With $\alpha = +1$ it doubles the contribution. The effect of an edit is the mean absolute change of the 49 forecasts, and the steering response is the signed change of the forecast of the edited industry $i$,
+\begin{equation}
+E_j(\alpha) = \mathbb{E}\Big[\frac{1}{49}\sum_{m=1}^{49} \big| f_m(h') - f_m(h) \big|\Big], \qquad
+R_j = \mathbb{E}\big[f_i(h + z_j d_j) - f_i(h)\big].
+\label{eq:effect}
+\end{equation}
+Each edit is compared with 20 random unit directions $u_r$ of the same norm on the same examples, and the ablation statistic is $E_j(-1) - \tfrac{1}{20}\sum_{r} E_{u_r}(-1)$.
+
+\subsection{Hypotheses and inference}
+
+H1 (RQ1) is descriptive and requires $\delta_{\mathrm{MSE}} \le 10\%$ and $D \le 0.25$ on the test period. H2a (three tests) requires $s(c) \ge 0.30$ for T1, T2, and T3. H2b (two tests) requires $\Delta(c) \ge 0.10$ for C1 and C2. H3a (one test) requires a positive ablation statistic on average over the five concepts. H3b (two tests) requires that steering moves the forecast of the edited industry in the direction implied by Eq.~\eqref{eq:target}, which is up for T1 and down for C1. Inference uses a paired moving-block bootstrap over dates \citep{kunsch1989jackknife} with blocks of 60 trading days and 2,000 resamples, one-sided centred $p$-values, and Holm correction over the eight tests \citep{holm1979simple}. A test is \emph{supported} if its estimate reaches the threshold and its Holm-adjusted $p$-value is below 0.05. It is \emph{detectable but weak} if only the second condition holds. Primary inference uses seed 42, and the other seeds are descriptive.
+
+\textbf{Registration.} The author approved the protocol, with file hashes recorded, before any model with this design was trained. Features and readouts were selected on training and validation data and frozen in a hashed manifest, and the test period was then read once. This is an internal registration in the sense of \citet{nosek2018preregistration}, without a deposit in a public registry. An earlier protocol with a five-day volatility-level target was closed at the validation stage, and its test period was not read. Two amendments were made after validation results and before test results. Amendment B3 selects the readout coordinates for C1 and C2 greedily against the part of the concept that T1 to T3 do not explain, because the registered rule fitted the unconditional concept while the score was conditional. Amendment B4 adds descriptive secondary estimands with intervals and without $p$-values, outside the Holm family. Thresholds, tests, and the primary seed were not changed.
+
+\section{Results}
+\label{sec:results}
+
+All results in this section are measured on the test period, 2021 to 2025. Table~\ref{tab:tests} lists the eight registered tests. Five tests are supported (two own-history concepts, the ablation test, and the two steering tests). The two tests for cross-industry concepts are detectable and below the threshold, and the test for shock concentration is not supported. The decisions are stable under other bootstrap block lengths, with one exception for T3 (Appendix~\ref{app:details}).
+
+\subsection{Forecasting}
+
+\begin{table}[t]
+\caption{Test MSE (2021 to 2025) on relative log volatility for three seeds, with reference forecasts that have no seed.}
+\label{tab:forecast}
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Model & Seed 42 & Seed 123 & Seed 456 \\
+\midrule
+Full model & 0.0472 & 0.0475 & 0.0477 \\
+No-cross-attention model & 0.0803 & 0.0841 & 0.0870 \\
+No-cross-attention model, forecasts centred afterwards & 0.0729 & 0.0779 & 0.0792 \\
+Full model, attention masked at inference & 0.1276 & & \\
+\midrule
+Persistence & \multicolumn{3}{c}{0.0642} \\
+Linear, own history & \multicolumn{3}{c}{0.0806} \\
+Linear, own history and market averages & \multicolumn{3}{c}{0.0453} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:forecast} gives the forecast errors. The error of the full model is 41\% to 45\% lower than the error of the no-cross-attention model on the three seeds, so the full model uses information from other industries. Centring the forecasts of the no-cross-attention model afterwards removes about a fifth of the gap (22\%, 17\%, and 20\%). A linear model with market averages is slightly better than the full model (0.0453 against 0.0472), and we make no claim about forecasting quality.
+
+\subsection{RQ1: SAE reconstruction}
+
+When the block 2 activation is replaced by its SAE reconstruction, the test MSE rises by $\delta_{\mathrm{MSE}} = 2.0\%$ (limit 10\%) and the prediction drift is $D = 0.122$ (limit 0.25). The reconstruction explains 92.1\% of the activation variance, and 27\% of the latents are dead. H1 is met. The reconstruction does not keep all information. A ridge readout of market-wide volatility has a conditional score of 0.566 on the activation, 0.381 on the reconstruction, and 0.234 on the reconstruction error, so some cross-industry information is in the part that the SAE does not reconstruct.
+
+\subsection{RQ2: own-history concepts}
+
+\begin{table}[t]
+\caption{The eight registered tests on the test period for seed 42, with 95\% bootstrap intervals and Holm-adjusted $p$-values.}
+\label{tab:tests}
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{llcccl}
+\toprule
+Test & Quantity & Estimate & 95\% interval & Holm $p$ & Decision \\
+\midrule
+H2a T1 & $s(c)$, threshold 0.30 & 0.363 & 0.292 to 0.409 & 0.004 & supported \\
+H2a T2 & $s(c)$, threshold 0.30 & 0.616 & 0.580 to 0.645 & 0.004 & supported \\
+H2a T3 & $s(c)$, threshold 0.30 & 0.022 & $-0.006$ to 0.049 & 0.066 & unsupported \\
+H2b C1 & $\Delta(c)$, threshold 0.10 & 0.093 & $-0.014$ to 0.172 & 0.027 & detectable but weak \\
+H2b C2 & $\Delta(c)$, threshold 0.10 & 0.076 & 0.014 to 0.121 & 0.009 & detectable but weak \\
+H3a & ablation minus random & 0.0050 & 0.0047 to 0.0052 & 0.004 & supported \\
+H3b T1 & steering response $R_j$ & 0.694 & 0.653 to 0.726 & 0.004 & supported \\
+H3b C1 & steering response $-R_j$ & 0.033 & 0.029 to 0.037 & 0.004 & supported \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/study2_readouts.pdf}
+\caption{Readout scores on the test period for seed 42: (a) own-history concepts from four coordinates of each basis at block 1, and (b) the conditional score of market-wide volatility at block 2 for different readout sizes.}
+\label{fig:readouts}
+\end{figure}
+
+We read each concept from four coordinates at block 1 (Table~\ref{tab:tests}, Figure~\ref{fig:readouts}a). The volatility level scores 0.363 and the downside share scores 0.616, so both pass the threshold of 0.30. Shock concentration scores 0.022 and no baseline scores above 0.02, although we verified the proxy against the input window of the model. H2a is supported for two of three concepts. For the downside share, the SAE is the best four-coordinate basis (difference to PCA $+0.077$, interval 0.064 to 0.102). For the volatility level, four principal components score 0.625, which is much higher than the SAE (difference $-0.261$, interval $-0.285$ to $-0.224$).
+
+\subsection{RQ2: cross-industry concepts}
+
+Market-wide volatility gives $\Delta = 0.093$ (full model 0.191, no-cross-attention model 0.098), and industry-group volatility gives $\Delta = 0.076$ (full model 0.024, no-cross-attention model $-0.052$). Both differ from zero after Holm correction, and both are below the threshold of 0.10. H2b is not supported at the registered level, and the registered rule returns ``detectable but weak''. For C1 the percentile interval includes zero and the centred bootstrap $p$-value is small, and we report both. This test used the amended selection rule B3.
+
+Three descriptive secondary estimands show where the information is. With the whole SAE code, $\Delta$ for C1 is 0.222 (interval 0.107 to 0.285). It is stable over seeds (0.222, 0.241, 0.228), while the four-feature difference varies (0.093, 0.168, 0.235). The full activation gives 0.410 (0.297 to 0.461). When the attention of the full model is masked at inference, the four-feature C1 score falls from 0.191 to $-0.028$ (difference 0.220, interval 0.168 to 0.236), and the SAE still reconstructs the masked activations ($R^2$ 0.919). Figure~\ref{fig:readouts}b shows the score for different readout sizes. The information comes from other industries, and four features capture only part of it.
+
+\subsection{RQ3: feature interventions}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/analysis.pdf}
+\caption{Interventions and attention for seed 42 unless stated: (a) forecast change under ablation of each selected feature relative to random directions (test), (b) share of variance common to all industries on a date at block 2 (validation), and (c) conditional score of market-wide volatility at block 2 with attention on and masked (test).}
+\label{fig:analysis}
+\end{figure}
+
+Both registered hypotheses are supported. Removing the selected features changes the forecasts more than random directions of the same size (H3a, 0.0050). Amplifying a feature moves the forecast of the edited industry in the registered direction in 100\% of the examples for T1 and in 96\% for C1 (H3b).
+
+The top-ranked features of the five concepts are three different features (Figure~\ref{fig:analysis}a). Feature 362 is a volatility feature that was selected for both T1 and C2. Removing it changes the forecasts about ten times more than a random direction ($E_j = 0.0143$ against 0.0015) and raises the MSE by 0.0032, which is about 7\% of the clean error (interval 0.0028 to 0.0035). Amplifying it raises the forecast in every industry. The other two features change the forecasts about as much as random directions and do not change the error. The steering response for C1 is small (0.033 against 0.694 for T1), and its feature is shared with T3. The interventions therefore validate feature 362 as a feature that the model uses, and they do not validate five separate concepts.
+
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{Sparse features and principal components}
+
+Four SAE features are usually not better than four principal components. On the test period the SAE is the best basis for the downside share. Principal components are better for the volatility level (0.625 against 0.363) and for market-wide volatility at every readout size (Figure~\ref{fig:readouts}b). A possible reason is that volatility is a continuous quantity that the model stores along a single direction. PCA finds such a direction directly, and the SAE may split it into several features. The quality of an SAE basis therefore depends on the concept, and an SAE result should be reported together with a simple baseline. This agrees with \citet{kantamneni2025sparse} and with the report of \citet{yildirim2026superposition} that small forecasters may not rely on strong superposition.
+
+\subsection{Cross-industry information is distributed}
+
+Two checks explain why cross-industry concepts are not concentrated in a few features. Let $a_{t,i}$ be the attention output of industry $i$ on date $t$ and $\bar a_t = \tfrac{1}{49}\sum_i a_{t,i}$ its mean over industries. The share of variance that is common to all industries on a date is
+\begin{equation}
+\eta = \frac{\sum_{t} \lVert \bar a_t - \bar a \rVert_2^2}{\tfrac{1}{49}\sum_{t}\sum_{i} \lVert a_{t,i} - \bar a \rVert_2^2},
+\label{eq:eta}
+\end{equation}
+where $\bar a$ is the overall mean. At block 2, $\eta$ is 0.98, 0.96, and 0.94 for the three seeds, against 0.53 to 0.54 for the input of the block (Figure~\ref{fig:analysis}b). Attention in these models is close to an average over industries, so each token receives nearly the same market summary. The second check masks the attention of the full model at inference (Figure~\ref{fig:analysis}c). The market-wide volatility signal then falls to 0.11 or less for every readout, so the model needs the summary. The part that differs between industries is computed after attention, when the summary is combined with the token's own state in Eq.~\eqref{eq:block}, and this information is spread over many dimensions. Cross-industry concepts should therefore be measured with the whole SAE code and compared with the no-cross-attention model. This qualifies the finding that concepts become decodable at the attention sublayer \citep{kim2026tokenization}. In our models the attention branch delivers a common summary, and the industry-specific content appears in the residual stream.
+
+Shock concentration is not readable by any method. The model probably does not need it for this target and does not represent it.
+
+\section{Limitations}
+
+Inference is for one primary seed. The four-feature difference between the two models varies over seeds, and seeds 123 and 456 exceed the threshold that seed 42 misses. The amended selection rule and the secondary estimands were fixed after validation results, and the registration is internal. A linear model with market averages matches the forecaster. The concepts are hand-defined proxies, and several are correlated. Interventions may move activations outside the data distribution. The MSE on log volatility is not a ranking-robust volatility loss \citep{patton2011volatility}. We studied one dataset and one small architecture, so the results are not evidence about markets or larger models.
+
+\section{Conclusion}
+
+This paper gives a controlled test of SAE features in a multivariate time-series Transformer. On five years of data that were read once, the SAE replaces the activations of an iTransformer with a 2.0\% increase in forecast error, four features read the volatility level and the downside share above the registered threshold, and the model uses a volatility feature whose removal changes the forecasts about ten times more than a random direction. Five of the eight registered tests are supported. The controls are the reason these claims can be trusted, and they also set their limits. The no-cross-attention model shows that cross-industry information is present in the full model and spread over many features, the random-direction reference shows that one of three selected features carries the intervention effect, and the PCA baseline shows that sparse features are not always the best compact basis. The analysis of attention adds a result about the model itself, which is that cross-variable attention in this iTransformer acts as an average over variables and that variable-specific relations are formed in the residual stream. These results matter for the use of SAEs beyond language models. They show that SAE features of a forecaster can be validated on held-out data with registered tests, and they give a design that separates features the model uses from features that only correlate with a concept. The design applies to any forecaster that treats variables as tokens. Future work should apply it to more datasets, larger models, and more seeds.
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+\appendix
+
+\section{Additional details}
+\label{app:details}
+
+\textbf{Training.} Forecasters: AdamW, learning rate $10^{-3}$, weight decay $10^{-4}$, batch 64, at most 100 epochs with patience 10 on validation MSE, gradient clipping 1.0, dropout 0.1, feed-forward width 256, inputs standardised with one pooled training scale. SAEs: 512 latents, $K = 32$, auxiliary $K$ 64 with coefficient $1/32$, learning rate $10^{-3}$, batch 2,048, at most 50 epochs with patience 5.
+
+\textbf{Block-length sensitivity.} With bootstrap blocks of 30 and 120 days every decision in Table~\ref{tab:tests} is unchanged except T3, which becomes ``detectable but weak'' at block 30 (Holm $p$ 0.0495) with the same estimate of 0.022.
+
+\textbf{Baselines for market-wide volatility.} At $k = 4$ the conditional C1 score is 0.078 for a random dictionary and 0.052 for an SAE on an untrained model, against 0.191 for the SAE on the full model.
+
+\textbf{Validation diagnostics before the test period was read.} Greedy selection is invariant to coordinate scaling (verified by a unit test). On validation the full model had MSE 0.0468 against 0.0863 for the no-cross-attention model (seed 42). The four-feature difference $\Delta$ for C1 on validation was 0.007, 0.091, and 0.189 over the three seeds, against 0.229, 0.242, and 0.203 for the whole code. The SAE score for the volatility level was 0.547 on validation and 0.363 on test.
+
+\textbf{Walk-forward folds.} Table~\ref{tab:folds} gives the results of the two folds of Figure~\ref{fig:overview}b on their validation periods. The folds lie inside the training period of the main split, so they are robustness checks and not independent confirmation. The pattern of the main split repeats. The full model is much better than the no-cross-attention model, the rule for $K$ selects 32, market-wide volatility is readable from the activation of the full model and not from the control model, and four features capture a small part of it.
+
+\begin{table}[h]
+\caption{Results of the two walk-forward folds on their validation periods for seed 42.}
+\label{tab:folds}
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+Quantity & Fold 1 (2004 to 2006) & Fold 2 (2011 to 2013) \\
+\midrule
+MSE, full model & 0.0436 & 0.0278 \\
+MSE, no-cross-attention model & 0.0712 & 0.0676 \\
+MSE, linear with market averages & 0.0424 & 0.0272 \\
+Prediction drift $D$ at $K = 32$ & 0.143 & 0.141 \\
+Conditional C1 score, activation, full model & 0.372 & 0.368 \\
+Conditional C1 score, activation, control model & 0.050 & 0.110 \\
+Conditional C1 score, whole SAE code, full model & 0.181 & 0.234 \\
+$\Delta$ for C1, four SAE features & 0.141 & 0.083 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

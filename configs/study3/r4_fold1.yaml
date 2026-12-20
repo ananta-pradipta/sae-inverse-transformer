@@ -1,0 +1,11 @@
+# Revision 4 (decision D5): exploratory continuation on frozen forecasters.
+# Relative co-movement target, fold 1, seed 42.
+base: rel20_fold1.yaml
+run_name: study3_r4_fold1
+reuse_run: study3_rel20_fold1
+concepts:
+  c1: relative
+readouts:
+  ks: [1, 2, 4, 8]
+statistics:
+  sensitivity_block_lengths: []   # block-length sensitivity is run on the main split only

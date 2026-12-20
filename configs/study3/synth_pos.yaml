@@ -1,0 +1,17 @@
+# Positive control: two-state common loading, invariant marginals.
+# Pairwise correlation is 0.09 in state 0 and 0.64 in state 1; the state
+# switches with probability 0.01 per day (mean spell 100 days).
+base: main.yaml
+run_name: study3_synth_pos
+secondary: true
+seeds: [42]
+data:
+  source: regime_panel
+  processed_dir: data/processed/study3_synth_pos
+  regime_panel:
+    seed: 7101
+    n_days: 8100
+    start: "1990-01-01"
+    scale: 0.01
+    loadings: [0.3, 0.8]
+    p_switch: [0.01, 0.01]

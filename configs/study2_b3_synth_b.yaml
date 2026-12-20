@@ -1,0 +1,10 @@
+# Amendment B3 (2026-12-10): conditional readouts for the cross-variable concepts
+# are fitted to the part of the proxy that the own-history controls do not explain,
+# with greedy forward selection. The frozen forecasters, activations, and sparse
+# autoencoders of study2_b1_synth_b are reused; nothing upstream is retrained.
+base: study2_b1_synth_b.yaml
+run_name: study2_b3_synth_b
+reuse_run: study2_b1_synth_b
+readouts:
+  conditional_fit: residual_greedy
+  reconstruction_probes: true

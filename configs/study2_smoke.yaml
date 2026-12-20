@@ -1,0 +1,20 @@
+# Smoke configuration: simulated data and tiny models. It exercises every
+# stage end to end, bypasses the approval gates, and is EXCLUDED from evidence.
+base: study2.yaml
+run_name: study2_smoke
+smoke: true
+device: cpu
+seeds: [42, 123]
+data:
+  source: factor_panel
+  processed_dir: data/processed/study2_smoke
+  start: "2015-01-01"
+  train_end: "2017-12-29"
+  val_end: "2018-12-31"
+  end: "2019-12-31"
+  factor_panel: {seed: 7, n_days: 1400, start: "2015-01-01", base_log_vol: -4.4, common_load: 1.0,
+                 common_phi: 0.98, common_sd: 0.5, idio_phi: 0.97, idio_sd: 0.35}
+forecaster: {d_model: 32, d_ff: 64, epochs: 4, patience: 2}
+sae: {n_latents: 64, k_grid: [4, 8], aux_k: 16, epochs: 3, patience: 2, pca_q: [4, 8]}
+statistics: {block_length: 20, sensitivity_block_lengths: [10], n_boot: 40}
+interventions: {max_examples: 100, n_random_directions: 4, n_matched_features: 3}

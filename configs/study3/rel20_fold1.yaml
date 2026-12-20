@@ -1,0 +1,6 @@
+# Decision D3 (preregistration/study3_amendments.md): relative co-movement (cross-sectional mean removed), horizon 20.
+base: fold1.yaml
+run_name: study3_rel20_fold1
+data:
+  processed_dir: data/processed/study3_rel20_fold1
+  target: relative_mean_future_corr

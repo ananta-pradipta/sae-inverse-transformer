@@ -1,0 +1,7 @@
+# Amendment B1 (2026-12-10): inputs standardised with one pooled training scale.
+# Everything else is inherited unchanged from the registered configuration.
+base: study2_synth_b.yaml
+run_name: study2_b1_synth_b
+data:
+  processed_dir: data/processed/study2_b1_synth_b
+  input_scaling: pooled

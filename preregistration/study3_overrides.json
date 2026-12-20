@@ -1,0 +1,25 @@
+[
+  {
+    "type": "exploratory_override",
+    "decision": "D5",
+    "run_name": "study3_rel20",
+    "target": "relative_mean_future_corr, horizon 20",
+    "gate_file": "outputs/study3_rel20/gates.json",
+    "gate_sha256": "43b9842597b12c10bbcfec6b28edeb83029483faab3c5bfd5360aefc14098e1d",
+    "original_gate_passed": false,
+    "original_failed_conditions": [
+      "mean_full_beats_both_persistence",
+      "primary_seed_beats_stronger_persistence"
+    ],
+    "original_passed_conditions": [
+      "full_beats_twin_every_seed",
+      "mean_context_gain_at_least_min"
+    ],
+    "scope": "Exploratory interpretation stages (audit, extract, sae, probes, interventions, sensitivity, inference) on training and validation origins of the main split, seeds 42, 123, 456. No test or fresh holdout. No override for any other target.",
+    "reason": "The research questions concern context use, which is present (condition c passed on every seed); forecasting readiness was not shown and is reported as failed.",
+    "approved_by": "Ananta Dian Pradipta",
+    "approval_evidence": "Discord message 1580893264024703147, 2026-12-11T10:25:25Z: 'Ok go', in reply to an explicit request for approval of D5, of the two-metric reporting, and of committing the code.",
+    "approved_utc": "2026-12-11T10:25:25Z",
+    "note": "Post-validation exception. Not a gate pass; the gate record is unchanged and remains failed."
+  }
+]

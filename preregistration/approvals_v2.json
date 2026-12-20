@@ -1,0 +1,62 @@
+[
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-10T10:13:38Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/study2.yaml": "06b4db3da1e241e154bcd03a024a0936e8d51b7e910768d2ad86338683df25b3",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "preregistration/protocol_v2.md",
+    "gate": "protocol",
+    "git_commit": "9db35140eaaaa4d75dbe2bfdcfea43e2a47338df",
+    "run_name": "study2",
+    "sha256": "8accdfc552f74f93942919797e5db92128796038ca045e58e6d1443ac4e8e2db"
+  },
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-10T10:59:57Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/study2.yaml": "06b4db3da1e241e154bcd03a024a0936e8d51b7e910768d2ad86338683df25b3",
+      "configs/study2_b1.yaml": "740190f2e9e33bf261e66138fa945a1aefde88bf050eb6d88148b8400e6b7208",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "preregistration/protocol_v2.md",
+    "gate": "protocol",
+    "git_commit": "a78090ce7f72afabead92f27113c5735241666f2",
+    "run_name": "study2_b1",
+    "sha256": "8accdfc552f74f93942919797e5db92128796038ca045e58e6d1443ac4e8e2db"
+  },
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-10T11:13:50Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/study2.yaml": "06b4db3da1e241e154bcd03a024a0936e8d51b7e910768d2ad86338683df25b3",
+      "configs/study2_b1.yaml": "740190f2e9e33bf261e66138fa945a1aefde88bf050eb6d88148b8400e6b7208",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "outputs/study2_b1/gates.json",
+    "gate": "forecast",
+    "git_commit": "55b8b861d7783bfd1168d406bf8f5c095d2ff25f",
+    "run_name": "study2_b1",
+    "sha256": "cb98f07dde460026b8612097119537562e9e1d51c1ef0441ef2ecef1818a6700"
+  },
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-10T22:49:11Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/study2.yaml": "06b4db3da1e241e154bcd03a024a0936e8d51b7e910768d2ad86338683df25b3",
+      "configs/study2_b1.yaml": "740190f2e9e33bf261e66138fa945a1aefde88bf050eb6d88148b8400e6b7208",
+      "configs/study2_b4.yaml": "343bd78c715f1a4adc281370d50d97101be6633b3ecddd8f7bf79c3cb8826419",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "outputs/study2_b4/selection/manifest.json",
+    "gate": "manifest",
+    "git_commit": "7286f7c5c4e01972f14372e6dc8d3f2bf8fa97e3",
+    "run_name": "study2_b4",
+    "sha256": "d3f2fd157cdfc9749d939d587e6b51edff1ee72abe03096ffae1e2b5ce900fa2"
+  }
+]

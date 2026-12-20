@@ -1,0 +1,8 @@
+# Fixed industry grouping for concept C2 (industry-group co-movement).
+# Researcher-proposed groups, not official Fama-French sector definitions.
+# Fixed before any feature inspection; changes require a dated amendment.
+technology: [Hardw, Softw, Chips]
+healthcare: [Hlth, MedEq, Drugs]
+finance: [Banks, Insur, Fin, RlEst]
+energy: [Oil, Coal]
+construction: [BldMt, Cnstr]

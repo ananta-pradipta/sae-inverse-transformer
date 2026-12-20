@@ -1,0 +1,11 @@
+# Revision 4 (decision D5): exploratory continuation on frozen forecasters.
+# Simulated negative control (diagnostic only), absolute target and absolute C1.
+base: synth_neg.yaml
+run_name: study3_r4_synth_neg
+reuse_run: study3_synth_neg
+concepts:
+  c1: absolute
+readouts:
+  ks: [1, 2, 4, 8]
+statistics:
+  sensitivity_block_lengths: []   # block-length sensitivity is run on the main split only

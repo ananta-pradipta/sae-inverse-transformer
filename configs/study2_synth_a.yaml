@@ -1,0 +1,23 @@
+# Simulated positive control, condition A: a common volatility factor is present,
+# so the market state is a known latent and context is useful. Not evidence about markets.
+base: study2.yaml
+run_name: study2_synth_a
+secondary: true
+seeds: [42]
+data:
+  source: factor_panel
+  processed_dir: data/processed/study2_synth_a
+  start: "1990-01-01"
+  train_end: "2017-12-31"
+  val_end: "2020-12-31"
+  end: "2025-12-31"
+  factor_panel:
+    seed: 7001
+    n_days: 9400
+    start: "1990-01-01"
+    base_log_vol: -4.4
+    common_load: 1.0
+    common_phi: 0.98
+    common_sd: 0.5
+    idio_phi: 0.97
+    idio_sd: 0.35

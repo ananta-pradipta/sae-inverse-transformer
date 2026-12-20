@@ -1,0 +1,95 @@
+# Study 3, Revision 3 development plan (2026-12-11), main split.
+# Development only: the dataset ends at val_end, so no test split exists and
+# the spent 2021 to 2025 period is never loaded.
+run_name: study3_main
+secondary: false
+device: auto
+plan_file: docs/DS733_Study3_Simplified_Revision3_Plan.md
+
+data:
+  source: french49
+  url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip
+  raw_dir: data/raw
+  processed_dir: data/processed/study3_main
+  missing_sentinels: [-99.99, -999]
+  start: "1990-01-01"
+  train_end: "2017-12-31"
+  val_end: "2020-12-31"
+  end: "2020-12-31"
+  lookback: 60
+  horizon: 20
+  target: mean_future_corr      # mean Pearson correlation with the 48 peers over the next 20 days
+  max_window_loss_frac: 0.05
+
+seeds: [42, 123, 456]
+primary_seed: 42
+
+forecaster:                     # identical to configs/study2.yaml
+  d_model: 128
+  n_blocks: 3
+  n_heads: 4
+  d_ff: 256
+  dropout: 0.1
+  head: linear
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  batch_size: 64
+  epochs: 100
+  patience: 10
+  min_delta: 0.0
+  grad_clip: 1.0
+
+baselines:                      # every choice is made inside the training origins
+  ewma_decays: [0.94, 0.97, 0.99]
+  ewma_warmup: 60
+  ridge_alphas: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 10.0, 100.0]
+  inner_frac: 0.15
+
+gates:
+  context_min_rel_gain: 0.05
+
+sites:
+  residual: [block1.output, block2.output]
+  branch: [block2.attention, block2.peer]
+  primary_temporal: block1.output
+  primary_relational: block2.output
+
+sae:                            # identical to Study 2 at the chosen K
+  n_latents: 512
+  k: 32
+  aux_k: 64
+  aux_coef: 0.03125
+  lr: 1.0e-3
+  weight_decay: 0.0
+  batch_size: 2048
+  epochs: 50
+  patience: 5
+  pca_q: [4, 8, 16, 32, 64]
+
+concepts:
+  window: 20
+  long_window: 60
+  log_eps: 1.0e-8
+  ratio_eps: 1.0e-12
+
+readouts:
+  ks: [1, 4]
+  k_primary: 4
+  min_obs: 50
+  min_active: 0.01
+  max_active: 0.95
+  ridge_all: 1.0e-3
+
+statistics:
+  block_length: 60
+  sensitivity_block_lengths: [30, 120]
+  n_boot: 2000
+  seed: 2026
+
+interventions:
+  max_examples: 2000
+  sample_seed: 2026
+  direction_seed: 2027
+  n_random_directions: 20
+  sensitivity_examples: 500
+  peer_shift_days: 30

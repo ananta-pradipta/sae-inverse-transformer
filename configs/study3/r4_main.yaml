@@ -1,0 +1,9 @@
+# Revision 4 (decision D5): exploratory continuation on frozen forecasters.
+# Relative co-movement target, main split, seeds 42, 123, 456.
+base: rel20.yaml
+run_name: study3_r4_main
+reuse_run: study3_rel20
+concepts:
+  c1: relative
+readouts:
+  ks: [1, 2, 4, 8]

@@ -1,0 +1,14 @@
+# Tiny simulated run for code checks only. NOT EVIDENCE.
+base: synth_pos.yaml
+run_name: study3_smoke
+seeds: [42]
+data:
+  processed_dir: data/processed/study3_smoke
+  train_end: "1994-12-31"
+  val_end: "1996-06-30"
+  end: "1996-06-30"
+  regime_panel: {n_days: 1700, p_switch: [0.02, 0.02]}
+forecaster: {d_model: 32, d_ff: 64, epochs: 3}
+sae: {n_latents: 64, k: 8, aux_k: 16, epochs: 3, pca_q: [4]}
+statistics: {n_boot: 20}
+interventions: {max_examples: 60, sensitivity_examples: 20, n_random_directions: 3}

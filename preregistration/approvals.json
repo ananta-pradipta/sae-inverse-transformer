@@ -1,0 +1,30 @@
+[
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-02T00:45:28Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/main.yaml": "1ce3029159c762aa8c21a762aa09801f58e6cfdc5a5d0b751e5a45b59472e07f",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "preregistration/protocol.md",
+    "gate": "protocol",
+    "git_commit": "c1ea753a05e974fbefeab22f6d07062c44ec8f8d",
+    "run_name": "main",
+    "sha256": "c2dc057327a31f4dba6847959bab7756178aab7afc192d8b1e69c3114576180d"
+  },
+  {
+    "approved_by": "Ananta Dian Pradipta",
+    "approved_utc": "2026-12-02T00:56:53Z",
+    "bound_files": {
+      "configs/industry_groups.yaml": "46c4cefc83873900690013d1d7274e4e2df0587bead8840315f147b970d5152d",
+      "configs/main.yaml": "1ce3029159c762aa8c21a762aa09801f58e6cfdc5a5d0b751e5a45b59472e07f",
+      "data/raw/49_Industry_Portfolios_daily_CSV.zip": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520"
+    },
+    "file": "outputs/main/forecast_readiness.json",
+    "gate": "forecast",
+    "git_commit": "f6c5b108517dc86218bfae7a3f646ba424f8fc67",
+    "run_name": "main",
+    "sha256": "c217a17ca04f6d3c3c92dbfda22bd79adc82e9fa9667cad93ee98d91ef7abd0e"
+  }
+]

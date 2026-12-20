@@ -1,0 +1,6 @@
+# Decision D3 (preregistration/study3_amendments.md): mean future correlation over 60 trading days.
+base: fold2.yaml
+run_name: study3_h60_fold2
+data:
+  processed_dir: data/processed/study3_h60_fold2
+  horizon: 60
