@@ -48,3 +48,6 @@ literature/analyzed/*.pdf
 
 # Smoke-run artefacts of the redesigned study
 outputs/study2_smoke/
+
+# Built report stays local
+drafts/paper_neurips.pdf
