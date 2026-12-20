@@ -198,6 +198,7 @@ def overview_figure() -> None:
     ax.text(5.75, 24.3, "60 daily returns\nof 49 industries", ha="center", va="top", fontsize=6, color=INK)
     arrow(11.3, 30.5, 14.3, 30.5)
     box(14.5, "Linear\nembedding", w=10)
+    ax.text(19.5, 25.6, "one token\nper industry", ha="center", va="top", fontsize=6, color=INK, linespacing=1.1)
     arrow(24.7, 30.5, 27.8, 30.5)
     for k, x in enumerate([28.0, 44.0, 60.0]):
         box(x, f"Block {k + 1}", w=11.5, shade="#e8eef8")
@@ -213,9 +214,9 @@ def overview_figure() -> None:
     out.axhline(0, color=MUTED, linewidth=0.4)
     ax.text(92.75, 24.3, "relative volatility\nforecasts", ha="center", va="top", fontsize=6, color=INK)
 
-    for x, site, reads in [(41.75, "$h^{(1)}$", "SAE at block 1\nT1, T2, T3"), (57.75, "$h^{(2)}$", "SAE at block 2\nC1, C2, interventions")]:
+    for x, site, reads in [(41.75, "read $h^{(1)}$", "SAE at block 1\nT1, T2, T3"), (56.9, "read $h^{(2)}$", "SAE at block 2\nC1, C2")]:
         arrow(x, 30.5, x, 17.3)
-        ax.text(x + 0.8, 22.5, site, ha="left", va="center", fontsize=6.5, color=INK)
+        ax.text(x - 0.8, 22.5, site, ha="right", va="center", fontsize=6.5, color=INK)
         code = inset(x - 7, 9.0, 14, 8)
         z = np.zeros(64)
         idx = rng.choice(64, 6, replace=False)
@@ -224,6 +225,8 @@ def overview_figure() -> None:
         code.set_ylim(0, 1.1)
         code.set_xlim(-1, 64)
         ax.text(x, 7.8, reads, ha="center", va="top", fontsize=6, color=INK, linespacing=1.15)
+    ax.add_patch(FancyArrowPatch((58.7, 17.3), (58.7, 30.3), arrowstyle="-|>", mutation_scale=6, linewidth=0.9, color=ORANGE))
+    ax.text(59.6, 23.3, "write back\n$h + \\alpha z_j d_j$", ha="left", va="center", fontsize=6.5, color=ORANGE, linespacing=1.15)
     ax.text(26.0, 13.0, "sparse code:\n512 latents,\n32 active", ha="center", va="center", fontsize=6, color=MUTED)
 
     ax.text(49.75, 37.3, "each block: attention across industries, then MLP", ha="center", va="center", fontsize=6, color=MUTED)
