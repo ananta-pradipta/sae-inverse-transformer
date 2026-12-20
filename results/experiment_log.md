@@ -441,3 +441,10 @@ Update, same day: job 1771004 completed (5 h 10 min, exit 0, no errors). Fold an
 - C2: negative, with one exception, fold 1 PCA cross-sectional 0.23 (0.13 to 0.31), not repeated in fold 2 or the main split.
 - Positive control, planted state: SAE minus PCA +0.36 (0.28 to 0.39); full minus twin +0.76 (0.59 to 0.81). Negative control: residual-stream estimates within 0.02 of zero; a few attention-branch differences up to 0.06 exclude zero (noise floor of about 0.05).
 Details in docs/STATUS_STUDY3_R4_EXPLORATORY.md, Section 8.1.
+
+## 2026-12-20: descriptive export of feature 362 and the volatility level over validation and test dates (post hoc, exploratory)
+
+- Authorisation: the researcher asked for the figure on validation and test data (Discord, 2026-12-20T22:17Z). Wulver job 1799942 (model-eval-3, general partition, 36 s, exit 0): `scripts/exploratory/feature_timeseries.py --config configs/study2_b4.yaml --unlock-test`. Log `logs/wulver/model-eval-3.1799942.out`. Table `outputs/study2_b4/tables/feature_timeseries_T1_362.csv`.
+- Reads cached activations of the full model (seed 42, `block2.output`) on the validation and test splits and encodes them with the frozen SAE. Nothing is fitted or selected; no registered output is changed. This is a second read of test-period activations after the single registered evaluation and is labelled as such in the report.
+- Feature 362: active share 0.493 (validation), 0.449 (test). Mean within-industry Spearman correlation with T1: 0.614 (validation), 0.459 (test); range over industries on test 0.08 to 0.80.
+- Figure `drafts/figures/feature_timeseries.pdf` shows the industry with the median validation correlation (Insur; validation 0.619, test 0.276).

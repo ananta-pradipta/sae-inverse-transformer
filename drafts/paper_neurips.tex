@@ -243,7 +243,7 @@ Three descriptive secondary estimands show where the information is. With the wh
 
 Both registered hypotheses are supported. Removing the selected features changes the forecasts more than random directions of the same size (H3a, 0.0050). Amplifying a feature moves the forecast of the edited industry in the registered direction in 100\% of the examples for T1 and in 96\% for C1 (H3b).
 
-The top-ranked features of the five concepts are three different features (Figure~\ref{fig:analysis}a). Feature 362 is a volatility feature that was selected for both T1 and C2. Removing it changes the forecasts about ten times more than a random direction ($E_j = 0.0143$ against 0.0015) and raises the MSE by 0.0032, which is about 7\% of the clean error (interval 0.0028 to 0.0035). Amplifying it raises the forecast in every industry. The other two features change the forecasts about as much as random directions and do not change the error. The steering response for C1 is small (0.033 against 0.694 for T1), and its feature is shared with T3. The interventions therefore validate feature 362 as a feature that the model uses, and they do not validate five separate concepts.
+The top-ranked features of the five concepts are three different features (Figure~\ref{fig:analysis}a). Feature 362 is a volatility feature that was selected for both T1 and C2 (Figure~\ref{fig:timeseries}). Removing it changes the forecasts about ten times more than a random direction ($E_j = 0.0143$ against 0.0015) and raises the MSE by 0.0032, which is about 7\% of the clean error (interval 0.0028 to 0.0035). Amplifying it raises the forecast in every industry. The other two features change the forecasts about as much as random directions and do not change the error. The steering response for C1 is small (0.033 against 0.694 for T1), and its feature is shared with T3. The interventions therefore validate feature 362 as a feature that the model uses, and they do not validate five separate concepts.
 
 \section{Analysis}
 \label{sec:analysis}
@@ -288,6 +288,15 @@ This paper gives a controlled test of SAE features in a multivariate time-series
 \textbf{Baselines for market-wide volatility.} At $k = 4$ the conditional C1 score is 0.078 for a random dictionary and 0.052 for an SAE on an untrained model, against 0.191 for the SAE on the full model.
 
 \textbf{Validation diagnostics before the test period was read.} Greedy selection is invariant to coordinate scaling (verified by a unit test). On validation the full model had MSE 0.0468 against 0.0863 for the no-cross-attention model (seed 42). The four-feature difference $\Delta$ for C1 on validation was 0.007, 0.091, and 0.189 over the three seeds, against 0.229, 0.242, and 0.203 for the whole code. The SAE score for the volatility level was 0.547 on validation and 0.363 on test.
+
+\textbf{Activation of feature 362 over time.} Figure~\ref{fig:timeseries} shows the volatility level and the activation of feature 362 at block 2 for one industry. The industry is the one with the median correlation between the two series on validation data, so it was chosen without test data. The feature is active on 49\% of the validation tokens and 45\% of the test tokens, and it is active in periods of high volatility. Over all industries the mean within-industry Spearman correlation between the activation and the volatility level is 0.61 on validation and 0.46 on test (0.08 to 0.80 over industries on test). This figure is descriptive and was made after the registered evaluation.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{figures/feature_timeseries.pdf}
+\caption{Volatility level (T1) and activation of SAE feature 362 at block 2 over the validation and test periods for the industry with the median validation correlation (seed 42).}
+\label{fig:timeseries}
+\end{figure}
 
 \textbf{Walk-forward folds.} Table~\ref{tab:folds} gives the results of the two folds of Figure~\ref{fig:overview}b on their validation periods. The folds lie inside the training period of the main split, so they are robustness checks and not independent confirmation. The pattern of the main split repeats. The full model is much better than the no-cross-attention model, the rule for $K$ selects 32, market-wide volatility is readable from the activation of the full model and not from the control model, and four features capture a small part of it.
 

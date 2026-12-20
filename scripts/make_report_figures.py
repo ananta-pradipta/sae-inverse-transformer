@@ -257,9 +257,39 @@ def overview_figure() -> None:
     plt.close(fig)
 
 
+def feature_timeseries_figure() -> None:
+    """Volatility level and activation of feature 362 for the industry with the median validation correlation."""
+    d = pd.read_csv(ROOT / "outputs/study2_b4/tables/feature_timeseries_T1_362.csv", parse_dates=["date"])
+    val = d[d.split == "val"]
+    rho = val.groupby("industry")[["concept", "activation"]].apply(
+        lambda g: g.concept.corr(g.activation, method="spearman")).sort_values()
+    name = rho.index[len(rho) // 2]
+    g = d[d.industry == name].sort_values("date")
+    fig, axes = plt.subplots(2, 1, figsize=(5.5, 2.5), sharex=True)
+    rows = [("concept", "T1 volatility level", INK), ("activation", "Feature 362 activation", ORANGE)]
+    for ax, (col, label, colour) in zip(axes, rows):
+        for split, shade in [("val", "#eeeeee"), ("test", "#fde9df")]:
+            part = g[g.split == split]
+            ax.axvspan(part.date.min(), part.date.max(), color=shade, linewidth=0)
+            ax.plot(part.date, part[col], color=colour, linewidth=0.7)
+        ax.set_ylabel(label, fontsize=7)
+        ax.grid(axis="x", visible=False)
+    top = axes[0].get_ylim()[1]
+    for split, text in [("val", "validation"), ("test", "test")]:
+        part = g[g.split == split]
+        axes[0].text(part.date.min() + (part.date.max() - part.date.min()) / 2, top, text,
+                     ha="center", va="bottom", fontsize=7, color=MUTED)
+    axes[1].set_xlabel(f"Forecast origin (industry: {name})")
+    fig.align_ylabels(axes)
+    fig.tight_layout(pad=0.4, h_pad=0.6)
+    fig.savefig(OUT / "feature_timeseries.pdf")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     study2_figure()
     study3_figure()
     analysis_figure()
     overview_figure()
+    feature_timeseries_figure()
