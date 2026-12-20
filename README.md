@@ -54,6 +54,10 @@ Five of the eight registered tests are supported.
 
 *(a) Forecast change under ablation of each selected feature relative to random directions (test). (b) Share of variance common to all industries on a date at block 2 (validation). (c) Conditional score of market-wide volatility at block 2 with attention on and masked (test).*
 
+![Volatility level and feature activation over time](assets/feature_timeseries.png)
+
+*Volatility level (T1) and activation of SAE feature 362 at block 2 over the validation and test periods, for the industry with the median validation correlation. The feature switches on in periods of high volatility. This figure is descriptive and was made after the registered evaluation.*
+
 Forecast error (mean squared error on relative log volatility, test period, seed 42):
 
 | Model | Error |
