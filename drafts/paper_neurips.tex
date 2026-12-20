@@ -70,9 +70,9 @@ Our contributions are the following.
 
 \subsection{Forecasting task and data}
 
-We use daily value-weighted returns of the 49 industry portfolios of \citet{fama1997industry} from the Kenneth R. French Data Library, 1990 to 2025. Let $r_{t,i}$ be the return of industry $i$ on day $t$, and let $V_{t,i} = \log \sqrt{\tfrac{1}{20}\sum_{s=1}^{20} r_{t+s,i}^2}$ be the log volatility over the next 20 days. The target is the relative log volatility
+We use daily value-weighted returns of the 49 industry portfolios of \citet{fama1997industry} from the Kenneth R. French Data Library, 1990 to 2025. Let $r_{t,i}$ be the return of industry $i \in \{1, \dots, N\}$ on day $t$, with $N = 49$, and let $V_{t,i} = \log \sqrt{\tfrac{1}{w}\sum_{s=1}^{w} r_{t+s,i}^2}$ be the log volatility over the next $w = 20$ days. The target is the relative log volatility
 \begin{equation}
-Y_{t,i} = V_{t,i} - \frac{1}{49}\sum_{j=1}^{49} V_{t,j},
+Y_{t,i} = V_{t,i} - \frac{1}{N}\sum_{j=1}^{N} V_{t,j},
 \label{eq:target}
 \end{equation}
 which is an industry's volatility minus the market average. A model that sees only industry $i$ cannot subtract the market average, so this target requires information from other industries. On validation data, adding market averages to a linear model raises its $R^2$ from 0.322 to 0.633 for this target, and leaves it unchanged for the volatility level (0.566 and 0.564).
@@ -81,7 +81,7 @@ The splits follow calendar dates (Figure~\ref{fig:overview}b). Training covers 1
 
 \subsection{Full model and no-cross-attention model}
 
-The full model is an iTransformer \citep{liu2024itransformer,vaswani2017attention} (Figure~\ref{fig:overview}a). The trailing 60 returns of industry $i$, $x_{t,i} \in \mathbb{R}^{60}$, are embedded as one token $h^{(0)}_{t,i} = W_{\mathrm{in}} x_{t,i} + b_{\mathrm{in}} \in \mathbb{R}^{128}$. Let $H^{(l)} \in \mathbb{R}^{49 \times 128}$ collect the tokens of a date after block $l$. Each of the three post-norm blocks computes
+The full model is an iTransformer \citep{liu2024itransformer,vaswani2017attention} (Figure~\ref{fig:overview}a). The trailing $T = 60$ returns of industry $i$, $x_{t,i} \in \mathbb{R}^{T}$, are embedded as one token $h^{(0)}_{t,i} = W_{\mathrm{in}} x_{t,i} + b_{\mathrm{in}} \in \mathbb{R}^{d}$ of width $d = 128$. Let $H^{(l)} \in \mathbb{R}^{N \times d}$ collect the tokens of a date after block $l$. Each of the three post-norm blocks computes
 \begin{equation}
 \tilde H = \operatorname{LN}\!\big(H^{(l-1)} + \operatorname{Attn}(H^{(l-1)}; M)\big), \qquad
 H^{(l)} = \operatorname{LN}\!\big(\tilde H + \operatorname{MLP}(\tilde H)\big),
@@ -98,7 +98,7 @@ Both models are trained with mean squared error (MSE) for seeds 42 (primary), 12
 \subsection{Sparse autoencoders and baselines}
 \label{sec:sae}
 
-For an activation $h \in \mathbb{R}^{128}$ at a given site, the Top-K SAE computes
+For an activation $h \in \mathbb{R}^{d}$ at a given site, the Top-K SAE computes
 \begin{equation}
 z = \operatorname{TopK}\big(\operatorname{ReLU}(W_e (h - b_d) + b_e)\big), \qquad \hat h = W_d z + b_d,
 \end{equation}
@@ -113,7 +113,7 @@ The number of active latents is the smallest $K$ in $\{8, 16, 32\}$ with $D \le 
 \subsection{Concepts and readout scores}
 
 \begin{table}[t]
-\caption{The five concepts, computed from returns up to the forecast origin $t$, with $S_{t,i} = \sum_{s=0}^{19} r_{t-s,i}^2$ and $L_{t,i} = \log\sqrt{S_{t,i}/20}$.}
+\caption{The five concepts, computed from returns up to the forecast origin $t$, with $S_{t,i} = \sum_{s=0}^{w-1} r_{t-s,i}^2$ and $L_{t,i} = \log\sqrt{S_{t,i}/w}$.}
 \label{tab:concepts}
 \centering
 \small
@@ -122,9 +122,9 @@ The number of active latents is the smallest $K$ in $\{8, 16, 32\}$ with $D \le 
 Concept & Information & Definition \\
 \midrule
 T1 volatility level & own history & $L_{t,i}$ \\
-T2 downside share & own history & $\sum_{s=0}^{19} r_{t-s,i}^2\,\mathbf{1}[r_{t-s,i} < 0] \,/\, S_{t,i}$ \\
-T3 shock concentration & own history & $\max_{0 \le s \le 19} r_{t-s,i}^2 \,/\, S_{t,i}$ \\
-C1 market-wide volatility & other industries & $\tfrac{1}{48}\sum_{j \ne i} L_{t,j}$ \\
+T2 downside share & own history & $\sum_{s=0}^{w-1} r_{t-s,i}^2\,\mathbf{1}[r_{t-s,i} < 0] \,/\, S_{t,i}$ \\
+T3 shock concentration & own history & $\max_{0 \le s < w} r_{t-s,i}^2 \,/\, S_{t,i}$ \\
+C1 market-wide volatility & other industries & $\tfrac{1}{N-1}\sum_{j \ne i} L_{t,j}$ \\
 C2 industry-group volatility & other industries & $\operatorname{mean}_{j \in G(i) \setminus \{i\}} L_{t,j} - \operatorname{mean}_{j \notin G(i)} L_{t,j}$ \\
 \bottomrule
 \end{tabular}
@@ -132,8 +132,8 @@ C2 industry-group volatility & other industries & $\operatorname{mean}_{j \in G(
 
 Table~\ref{tab:concepts} defines the five concepts. They are never used in training. C2 is defined for the 14 industries that belong to a group $G(i)$. A \emph{readout} $q_{t,i}$ is a least-squares combination of $k$ coordinates of a representation. The coordinates are selected and the readout is fitted on training origins only, and the registered size is $k = 4$. The \emph{score} of a concept $c$ is the within-industry Spearman correlation $\rho$ between the readout and the concept on held-out origins, averaged over industries,
 \begin{equation}
-s(c) = \frac{1}{49}\sum_{i=1}^{49} \rho\big(q_{\cdot,i},\, c_{\cdot,i}\big), \qquad
-\tilde s(c) = \frac{1}{49}\sum_{i=1}^{49} \rho\big(q_{\cdot,i},\, c_{\cdot,i} \mid \mathrm{T1}, \mathrm{T2}, \mathrm{T3}\big).
+s(c) = \frac{1}{N}\sum_{i=1}^{N} \rho\big(q_{\cdot,i},\, c_{\cdot,i}\big), \qquad
+\tilde s(c) = \frac{1}{N}\sum_{i=1}^{N} \rho\big(q_{\cdot,i},\, c_{\cdot,i} \mid \mathrm{T1}, \mathrm{T2}, \mathrm{T3}\big).
 \label{eq:score}
 \end{equation}
 C1 correlates 0.76 with T1 on training dates. For C1 and C2 we therefore use the conditional score $\tilde s$, a partial rank correlation that controls for the own-history concepts. The registered quantity for the cross-industry concepts is the difference between the two models,
@@ -145,9 +145,9 @@ where each model has its own SAE and its own feature selection.
 
 \subsection{Interventions}
 
-At the output of block 2 we edit the token of one industry, $h' = h + \alpha\, z_j d_j$, where feature $j$ is active. With $\alpha = -1$ the edit removes the contribution of the feature and keeps the SAE reconstruction error. With $\alpha = +1$ it doubles the contribution. The effect of an edit is the mean absolute change of the 49 forecasts, and the steering response is the signed change of the forecast of the edited industry $i$,
+At the output of block 2 we edit the token of one industry, $h' = h + \alpha\, z_j d_j$, where feature $j$ is active. With $\alpha = -1$ the edit removes the contribution of the feature and keeps the SAE reconstruction error. With $\alpha = +1$ it doubles the contribution. The effect of an edit is the mean absolute change of the $N$ forecasts, and the steering response is the signed change of the forecast of the edited industry $i$,
 \begin{equation}
-E_j(\alpha) = \mathbb{E}\Big[\frac{1}{49}\sum_{m=1}^{49} \big| f_m(h') - f_m(h) \big|\Big], \qquad
+E_j(\alpha) = \mathbb{E}\Big[\frac{1}{N}\sum_{m=1}^{N} \big| f_m(h') - f_m(h) \big|\Big], \qquad
 R_j = \mathbb{E}\big[f_i(h + z_j d_j) - f_i(h)\big].
 \label{eq:effect}
 \end{equation}
@@ -254,9 +254,9 @@ Four SAE features are usually not better than four principal components. On the 
 
 \subsection{Cross-industry information is distributed}
 
-Two checks explain why cross-industry concepts are not concentrated in a few features. Let $a_{t,i}$ be the attention output of industry $i$ on date $t$ and $\bar a_t = \tfrac{1}{49}\sum_i a_{t,i}$ its mean over industries. The share of variance that is common to all industries on a date is
+Two checks explain why cross-industry concepts are not concentrated in a few features. Let $a_{t,i}$ be the attention output of industry $i$ on date $t$ and $\bar a_t = \tfrac{1}{N}\sum_i a_{t,i}$ its mean over industries. The share of variance that is common to all industries on a date is
 \begin{equation}
-\eta = \frac{\sum_{t} \lVert \bar a_t - \bar a \rVert_2^2}{\tfrac{1}{49}\sum_{t}\sum_{i} \lVert a_{t,i} - \bar a \rVert_2^2},
+\eta = \frac{\sum_{t} \lVert \bar a_t - \bar a \rVert_2^2}{\tfrac{1}{N}\sum_{t}\sum_{i} \lVert a_{t,i} - \bar a \rVert_2^2},
 \label{eq:eta}
 \end{equation}
 where $\bar a$ is the overall mean. At block 2, $\eta$ is 0.98, 0.96, and 0.94 for the three seeds, against 0.53 to 0.54 for the input of the block (Figure~\ref{fig:analysis}b). Attention in these models is close to an average over industries, so each token receives nearly the same market summary. The second check masks the attention of the full model at inference (Figure~\ref{fig:analysis}c). The market-wide volatility signal then falls to 0.11 or less for every readout, so the model needs the summary. The part that differs between industries is computed after attention, when the summary is combined with the token's own state in Eq.~\eqref{eq:block}, and this information is spread over many dimensions. Cross-industry concepts should therefore be measured with the whole SAE code and compared with the no-cross-attention model. This qualifies the finding that concepts become decodable at the attention sublayer \citep{kim2026tokenization}. In our models the attention branch delivers a common summary, and the industry-specific content appears in the residual stream.
